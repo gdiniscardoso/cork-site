@@ -1,0 +1,762 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const clubEmail = 'corticadasccalentejo@gmail.com';
+---
+
+<BaseLayout title="Torna-te sócio" description="Preencha a ficha de inscrição de sócio do CORK, descarregue o PDF, assine e envie por email.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Junte-se a nós</p>
+      <h1>Torna-te sócio</h1>
+      <p>
+        Preencha a ficha abaixo e gere o PDF. Depois é só <strong>imprimir e assinar</strong>
+        (ou assinar digitalmente) e enviar para
+        <a href={`mailto:${clubEmail}`}>{clubEmail}</a>.
+      </p>
+
+      <ol class="steps">
+        <li><span>1</span> Preencher</li>
+        <li><span>2</span> Gerar PDF</li>
+        <li><span>3</span> Assinar</li>
+        <li><span>4</span> Enviar por email</li>
+      </ol>
+
+      <div class="layout">
+      <div class="main">
+      <form id="member-form" class="form card" novalidate>
+        <fieldset>
+          <legend>Dados pessoais</legend>
+          <label>
+            Nome completo *
+            <input type="text" name="nome" required autocomplete="name" />
+          </label>
+          <div class="row">
+            <label>
+              Data de nascimento *
+              <input type="date" name="nascimento" required autocomplete="bday" />
+            </label>
+            <label>
+              NIF *
+              <input type="text" name="nif" required inputmode="numeric" maxlength="9" pattern="[0-9]{9}" />
+            </label>
+          </div>
+          <p id="minor-notice" class="notice" role="status" hidden>
+            <strong>Sócio menor de idade.</strong> Como tem menos de 18 anos, é necessário
+            preencher também a identificação do(s) encarregado(s) de educação (A) e os
+            consentimentos (B) mais abaixo, e a ficha deve ser assinada pelo encarregado de educação.
+          </p>
+          <div class="row">
+            <label>
+              Cartão de Cidadão n.º *
+              <input type="text" name="cc" required inputmode="numeric" />
+            </label>
+            <label>
+              Data de expiração do Cartão de Cidadão *
+              <input type="date" name="cc_validade" required />
+            </label>
+          </div>
+          <label>
+            Morada *
+            <input type="text" name="morada" required autocomplete="street-address" />
+          </label>
+          <div class="row">
+            <label>
+              Código postal *
+              <input type="text" name="cp" required placeholder="0000-000" pattern="[0-9]{4}-[0-9]{3}" autocomplete="postal-code" />
+            </label>
+            <label>
+              Localidade *
+              <input type="text" name="localidade" required autocomplete="address-level2" />
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              Telemóvel *
+              <input type="tel" name="telefone" required autocomplete="tel" />
+            </label>
+            <label>
+              Email *
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset id="guardian" hidden disabled>
+          <legend>(A) Identificação do(s) Encarregado(s) de Educação</legend>
+          <div id="guardian-list" class="guardian-list"></div>
+          <button type="button" id="add-guardian" class="btn btn-outline">+ Adicionar encarregado de educação</button>
+        </fieldset>
+
+        <fieldset id="minor-consents" hidden disabled>
+          <legend>(B) Consentimentos</legend>
+          <div class="consent">
+            <h3>1) Transporte para provas/treinos e outras atividades</h3>
+            <label class="check">
+              <input type="checkbox" name="transporte" />
+              <span>Autorizo que o meu educando seja transportado para as provas desportivas nos transportes disponibilizados pelo Clube.</span>
+            </label>
+          </div>
+          <div class="consent">
+            <h3>2) Divulgação de imagem (Facebook, Instagram e outras redes sociais. Outdoors, panfletos de divulgação)</h3>
+            <label class="check">
+              <input type="checkbox" name="imagem_menor" />
+              <span>Autorizo que a imagem do meu educando seja divulgada nas redes sociais, comunicação e imagem do Clube.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <template id="guardian-tpl">
+          <div class="guardian-item">
+            <div class="guardian-head">
+              <strong data-title>Encarregado de Educação</strong>
+              <button type="button" class="remove-guardian" data-remove>Remover</button>
+            </div>
+            <label>
+              Nome completo do Encarregado de Educação *
+              <input type="text" data-f="nome" required autocomplete="off" />
+            </label>
+            <label>
+              Grau de parentesco *
+              <input type="text" data-f="parentesco" required placeholder="Pai, mãe, tutor…" />
+            </label>
+            <div class="row">
+              <label>
+                Email *
+                <input type="email" data-f="email" required />
+              </label>
+              <label>
+                Telemóvel *
+                <input type="tel" data-f="telefone" required />
+              </label>
+            </div>
+          </div>
+        </template>
+
+        <fieldset>
+          <legend>Declarações e consentimentos</legend>
+          <label class="check">
+            <input type="checkbox" name="rgpd" required />
+            <span>
+              Autorizo o CORK — Cortiçadas Clube Alentejo a tratar os meus dados pessoais para efeitos de
+              gestão de sócios, nos termos da <a href={base + '/privacidade'} target="_blank" rel="noopener">Política de Privacidade</a>. *
+            </span>
+          </label>
+          <label class="check" id="adult-image">
+            <input type="checkbox" name="imagem" />
+            <span>
+              Autorizo a captação e divulgação de imagens (fotografias e vídeos) em atividades do clube,
+              no site e nas redes sociais.
+            </span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="estatutos" required />
+            <span>Declaro que conheço e aceito os estatutos do clube. *</span>
+          </label>
+        </fieldset>
+
+        <p class="hint">
+          * Campos obrigatórios. Os dados são processados apenas no seu browser para gerar o PDF —
+          nada é enviado para servidores.
+        </p>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn" type="submit">Gerar ficha em PDF</button>
+          {import.meta.env.DEV && (
+            <button class="btn btn-outline" type="button" id="dev-fill">Preencher dados de teste</button>
+          )}
+        </div>
+      </form>
+
+      <div id="done" class="card done" hidden>
+        <h2>Ficha gerada!</h2>
+        <p>O PDF foi descarregado. Agora:</p>
+        <ol>
+          <li>Imprima e assine a ficha (ou assine digitalmente).</li>
+          <li>Anexe-a a um email para <a href={`mailto:${clubEmail}`}>{clubEmail}</a>.</li>
+        </ol>
+        <p>
+          <a id="mailto" class="btn" href={`mailto:${clubEmail}`}>Abrir email</a>
+          <button id="redo" class="btn btn-outline" type="button">Preencher outra ficha</button>
+        </p>
+      </div>
+      </div>
+
+      <aside class="fees card" aria-labelledby="fees-title">
+        <h2 id="fees-title">Informação de valores</h2>
+        <ul>
+          <li><span>Taxa de Seguro</span><strong>13,00€*</strong></li>
+          <li><span>Taxa de Inscrição</span><strong>15,00€*</strong></li>
+          <li><span>Quota de Sócio</span><strong>15,00€/ano*</strong></li>
+        </ul>
+        <h3>Taxa de Filiação <small>(atletas filiados na FPA)</small></h3>
+        <ul>
+          <li><span>Nascidos em 2008 e posteriores</span><strong>6,50€*</strong></li>
+          <li><span>Nascidos em 2007 e anteriores</span><strong>12,00€*</strong></li>
+        </ul>
+        <h3>Mensalidades</h3>
+        <ul>
+          <li><span>1 filho praticante</span><strong>6,50€/mês*</strong></li>
+          <li><span>2 ou mais praticantes</span><strong>6,00€/mês**</strong></li>
+        </ul>
+        <h3>Exame médico desportivo</h3>
+        <p>Comparticipação de 4€ pelo Clube, sendo o restante a cargo dos atletas.</p>
+        <p class="warn">Não é permitida a presença em treinos e competições sem exame médico válido.</p>
+        <p class="foot">* Paga no ato da inscrição<br />** Paga até ao último dia de cada mês</p>
+      </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { jsPDF } from 'jspdf';
+
+  const form = document.getElementById('member-form') as HTMLFormElement;
+  const guardian = document.getElementById('guardian') as HTMLFieldSetElement;
+  const errorEl = document.getElementById('form-error') as HTMLElement;
+  const done = document.getElementById('done') as HTMLElement;
+  const CLUB = 'CORK — Cortiçadas Clube Alentejo';
+  const CLUB_EMAIL = 'corticadasccalentejo@gmail.com';
+  const ADDRESS = 'Largo José Saramago n.º 3, Sala 3, CCI 1300, 7050-636 Cortiçadas de Lavre';
+
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const val = (n: string) => (field(n)?.value ?? '').trim();
+  const checked = (n: string) => field(n).checked;
+
+  const isMinor = () => {
+    const iso = val("nascimento");
+    const b = new Date(iso);
+    if (!iso || isNaN(+b)) return false;
+    const t = new Date();
+    let a = t.getFullYear() - b.getFullYear();
+    if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--;
+    return a < 18;
+  };
+  const minorNotice = document.getElementById("minor-notice") as HTMLElement;
+
+  const MAX_GUARDIANS = 3; // keeps the whole form on a single PDF page
+  const minorConsents = document.getElementById('minor-consents') as HTMLFieldSetElement;
+  const adultImage = document.getElementById('adult-image') as HTMLElement;
+  const guardianList = document.getElementById('guardian-list') as HTMLElement;
+  const guardianTpl = document.getElementById('guardian-tpl') as HTMLTemplateElement;
+
+  function renumberGuardians() {
+    const items = guardianList.querySelectorAll<HTMLElement>('.guardian-item');
+    items.forEach((el, i) => {
+      el.querySelector('[data-title]')!.textContent = `Encarregado de Educação ${i + 1}`;
+      el.querySelector<HTMLElement>('[data-remove]')!.hidden = items.length === 1;
+    });
+    addBtn.disabled = items.length >= MAX_GUARDIANS;
+  }
+
+  function addGuardian() {
+    const node = guardianTpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    node.querySelector('[data-remove]')!.addEventListener('click', () => {
+      node.remove();
+      renumberGuardians();
+    });
+    guardianList.appendChild(node);
+    renumberGuardians();
+  }
+  const addBtn = document.getElementById('add-guardian') as HTMLButtonElement;
+  addBtn.addEventListener('click', addGuardian);
+  addGuardian();
+
+  function getGuardians() {
+    return [...guardianList.querySelectorAll<HTMLElement>('.guardian-item')].map((el) => {
+      const g = (f: string) => (el.querySelector<HTMLInputElement>(`[data-f="${f}"]`)!.value ?? '').trim();
+      return { nome: g('nome'), parentesco: g('parentesco'), email: g('email'), telefone: g('telefone') };
+    });
+  }
+
+  // Disabled fieldsets are skipped by validation, so hidden minor-only
+  // sections never block an adult's submission.
+  function syncGuardian() {
+    const minor = isMinor();
+    guardian.hidden = !minor;
+    guardian.disabled = !minor;
+    minorConsents.hidden = !minor;
+    minorConsents.disabled = !minor;
+    minorNotice.hidden = !minor;
+    adultImage.hidden = minor;
+  }
+  field("nascimento").addEventListener("input", syncGuardian);
+  syncGuardian();
+
+  function fmtDate(iso: string) {
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  async function loadLogo(): Promise<string | null> {
+    try {
+      const res = await fetch(import.meta.env.BASE_URL + 'images/logo.png');
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      return await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result as string);
+        r.onerror = () => resolve(null);
+        r.readAsDataURL(blob);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  function render(k: number, logo: string | null) {
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, M = 16, CW = W - M * 2;
+    const MM = 0.3528; // 1pt in mm
+    const fs = (n: number, floor = 6) => Math.max(n * k, floor);
+    const sp = (n: number) => n * k;
+    const hs = Math.max(k, 0.75);
+    let y = 12;
+
+    if (logo) {
+      try { doc.addImage(logo, 'PNG', M, y - 2, 18 * hs, 18 * hs); } catch { /* ignore */ }
+    }
+    const tx = logo ? M + 18 * hs + 4 : M;
+    doc.setTextColor(0, 90, 150);
+    doc.setFont('helvetica', 'bold').setFontSize(fs(15, 12)).text(CLUB, tx, y + 4 * hs);
+    doc.setTextColor(90);
+    doc.setFont('helvetica', 'normal').setFontSize(fs(8.5, 7.5));
+    doc.text(ADDRESS, tx, y + 9 * hs);
+    doc.text(CLUB_EMAIL, tx, y + 13 * hs);
+    y += 20 * hs;
+
+    doc.setDrawColor(0, 169, 158).setLineWidth(0.7).line(M, y, W - M, y);
+    y += sp(7);
+    doc.setTextColor(20).setFont('helvetica', 'bold').setFontSize(fs(14, 11));
+    doc.text('FICHA DE INSCRIÇÃO DE SÓCIO', W / 2, y, { align: 'center' });
+    y += sp(5);
+    doc.setFont('helvetica', 'normal').setFontSize(fs(9.5, 8)).setTextColor(90);
+    doc.text(isMinor() ? 'Sócio menor de idade' : 'Sócio maior de idade', W / 2, y, { align: 'center' });
+    y += sp(7);
+
+    const section = (title: string) => {
+      doc.setFillColor(0, 90, 150).rect(M, y, CW, sp(6), 'F');
+      doc.setTextColor(255).setFont('helvetica', 'bold').setFontSize(fs(9, 7.5));
+      doc.text(title.toUpperCase(), M + 2.5, y + sp(4.2));
+      y += sp(9);
+    };
+
+    function drawPair(label: string, value: string, x: number, w: number) {
+      doc.setTextColor(110).setFont('helvetica', 'normal').setFontSize(fs(7.5, 6));
+      doc.text(label, x, y);
+      const vf = fs(10, 7.5);
+      doc.setTextColor(20).setFontSize(vf);
+      const lines = doc.splitTextToSize(value || '—', w);
+      doc.text(lines, x, y + sp(3.8));
+      const h = sp(3.8) + lines.length * vf * MM * 1.2;
+      doc.setDrawColor(210).setLineWidth(0.2).line(x, y + h - sp(2), x + w, y + h - sp(2));
+      return h;
+    }
+
+    // Label/value pairs; items flagged `full` take the whole width, others share rows two by two.
+    const pairs = (items: [string, string, boolean?][]) => {
+      let i = 0;
+      while (i < items.length) {
+        const [l1, v1, full] = items[i];
+        const half = CW / 2 - 3;
+        if (full) {
+          y += drawPair(l1, v1, M, CW) + sp(1.8);
+          i++;
+        } else {
+          const next = items[i + 1];
+          const h1 = drawPair(l1, v1, M, half);
+          let h2 = 0;
+          if (next && !next[2]) {
+            h2 = drawPair(next[0], next[1], M + CW / 2 + 3, half);
+            i += 2;
+          } else i++;
+          y += Math.max(h1, h2) + sp(1.8);
+        }
+      }
+    };
+
+    section('Dados pessoais');
+    const nasc = val('nascimento');
+    pairs([
+      ['Nome completo', val('nome'), true],
+      ['Data de nascimento', nasc ? fmtDate(nasc) : ''],
+      ['NIF', val('nif')],
+      ['Cartão de Cidadão n.º', val('cc')],
+      ['Data de expiração do Cartão de Cidadão', val('cc_validade') ? fmtDate(val('cc_validade')) : ''],
+      ['Morada', val('morada'), true],
+      ['Código postal', val('cp')],
+      ['Localidade', val('localidade')],
+      ['Telemóvel', val('telefone')],
+      ['Email', val('email')],
+    ]);
+
+    const minor = isMinor();
+    if (minor) {
+      y += sp(1);
+      section('(A) Identificação do(s) Encarregado(s) de Educação');
+      getGuardians().forEach((g, i) => {
+        pairs([
+          [`Encarregado de Educação ${i + 1} — Nome completo`, g.nome],
+          ['Grau de parentesco', g.parentesco],
+          ['Email', g.email],
+          ['Telemóvel', g.telefone],
+        ]);
+      });
+    }
+
+    const box = (on: boolean, text: string, title?: string) => {
+      if (title) {
+        const tf = fs(9, 7.5);
+        doc.setTextColor(20).setFont('helvetica', 'bold').setFontSize(tf);
+        const tl = doc.splitTextToSize(title, CW);
+        doc.text(tl, M, y);
+        y += tl.length * tf * MM * 1.25 + sp(1);
+      }
+      const bs = sp(3.4);
+      doc.setDrawColor(60).setLineWidth(0.3).rect(M, y - bs + 0.4, bs, bs);
+      if (on) {
+        doc.setLineWidth(0.5)
+          .line(M + 0.6, y - bs * 0.45, M + bs * 0.45, y - 0.2)
+          .line(M + bs * 0.45, y - 0.2, M + bs - 0.5, y - bs + 0.9);
+      }
+      const bf = fs(8.5, 7);
+      doc.setTextColor(30).setFont('helvetica', 'normal').setFontSize(bf);
+      const lines = doc.splitTextToSize(text, CW - 8);
+      doc.text(lines, M + 6, y);
+      y += lines.length * bf * MM * 1.25 + sp(2);
+    };
+    // RGPD and statutes are only required to submit the form; they are not printed.
+    y += sp(1);
+    if (minor) {
+      section('(B) Consentimentos');
+      box(checked('transporte'), 'Autorizo que o meu educando seja transportado para as provas desportivas nos transportes disponibilizados pelo Clube.', '1) Transporte para provas/treinos e outras atividades');
+      box(checked('imagem_menor'), 'Autorizo que a imagem do meu educando seja divulgada nas redes sociais, comunicação e imagem do Clube.', '2) Divulgação de imagem (Facebook, Instagram e outras redes sociais. Outdoors, panfletos de divulgação)');
+    } else {
+      section('Consentimentos');
+      box(checked('imagem'), 'Autorizo a captação e divulgação de imagens (fotografias e vídeos) em atividades do clube, no site e nas redes sociais.');
+    }
+
+    // Fees information, in two columns.
+    y += sp(1);
+    section('Informação de valores');
+    type Row = { h?: string; l?: string; r?: string };
+    const ff = fs(8.5, 7);
+    const rowH = ff * MM * 1.35;
+    const colW = CW / 2 - 4;
+    const col = (x: number, rows: Row[]) => {
+      let cy = y;
+      rows.forEach((row) => {
+        if (row.h) {
+          doc.setFont('helvetica', 'bold').setFontSize(ff).setTextColor(0, 90, 150);
+          doc.text(row.h, x, cy);
+        } else {
+          doc.setFont('helvetica', 'normal').setFontSize(ff).setTextColor(40);
+          doc.text(row.l!, x, cy);
+          doc.setFont('helvetica', 'bold').setTextColor(20);
+          doc.text(row.r!, x + colW, cy, { align: 'right' });
+          doc.setDrawColor(225).setLineWidth(0.15).line(x, cy + rowH * 0.3, x + colW, cy + rowH * 0.3);
+        }
+        cy += rowH;
+      });
+      return cy;
+    };
+    const left = col(M, [
+      { h: 'Taxas e quota' },
+      { l: 'Taxa de Seguro', r: '13,00€*' },
+      { l: 'Taxa de Inscrição', r: '15,00€*' },
+      { l: 'Quota de Sócio', r: '15,00€/ano*' },
+      { h: 'Mensalidades' },
+      { l: '1 filho praticante', r: '6,50€/mês*' },
+      { l: '2 ou mais praticantes', r: '6,00€/mês**' },
+    ]);
+    col(M + CW / 2 + 4, [
+      { h: 'Taxa de Filiação (atletas filiados na FPA)' },
+      { l: 'Nascidos em 2008 e posteriores', r: '6,50€*' },
+      { l: 'Nascidos em 2007 e anteriores', r: '12,00€*' },
+    ]);
+    y = left + sp(0.5);
+    const nf = fs(8, 6.5);
+    doc.setFont('helvetica', 'normal').setFontSize(nf).setTextColor(40);
+    const note = doc.splitTextToSize('Exame médico desportivo – comparticipação de 4€ pelo Clube, sendo o restante a cargo dos atletas.', CW);
+    doc.text(note, M, y);
+    y += note.length * nf * MM * 1.25;
+    doc.setFont('helvetica', 'bold').setTextColor(160, 40, 30);
+    doc.text('Não é permitida a presença em treinos e competições sem exame médico válido.', M, y);
+    y += nf * MM * 1.25;
+    doc.setFont('helvetica', 'normal').setTextColor(110).setFontSize(fs(7, 6));
+    doc.text('* Paga no ato da inscrição      ** Paga até ao último dia de cada mês', M, y);
+    y += sp(2);
+
+    // Signatures: date line, then the member, the guardian (minors only) and a club official.
+    const dateY = Math.max(y + sp(10), 240);
+    const sigY = dateY + 18;
+    const ok = sigY + 5 <= 284;
+    doc.setDrawColor(40).setLineWidth(0.3).setTextColor(90).setFont('helvetica', 'normal').setFontSize(8.5);
+    doc.line(M, dateY, M + 70, dateY);
+    doc.text('Local e data', M, dateY + 4.5);
+    const signers = ['Assinatura do sócio', ...(minor ? ['Assinatura do encarregado de educação'] : []), 'Assinatura do dirigente do clube'];
+    const gap = 8;
+    const sw = (CW - gap * (signers.length - 1)) / signers.length;
+    signers.forEach((label, i) => {
+      const x = M + i * (sw + gap);
+      doc.line(x, sigY, x + sw, sigY);
+      doc.text(label, x + sw / 2, sigY + 4.5, { align: 'center', maxWidth: sw });
+    });
+
+    doc.setFontSize(8).setTextColor(130);
+    doc.text(`Enviar a ficha assinada para ${CLUB_EMAIL}`, W / 2, 290, { align: 'center' });
+    return { doc, ok };
+  }
+
+  // Everything must fit on exactly one page: start at normal size and shrink
+  // spacing/fonts step by step until the content fits.
+  async function buildPdf() {
+    const logo = await loadLogo();
+    for (let k = 1; k >= 0.6; k -= 0.05) {
+      const { doc, ok } = render(k, logo);
+      if (ok) {
+        const fileName = `ficha-socio-${val('nome').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cork'}.pdf`;
+        doc.save(fileName);
+        return fileName;
+      }
+    }
+    throw new Error('overflow');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.hidden = true;
+    syncGuardian();
+    if (!form.checkValidity()) {
+      const bad = form.querySelector<HTMLInputElement>('input:invalid, select:invalid, textarea:invalid');
+      const labelEl = bad?.closest('label');
+      const name = (labelEl?.querySelector('span')?.textContent ?? labelEl?.firstChild?.textContent ?? '').replace(/\s+/g, ' ').replace('*', '').trim();
+      let why = bad?.validationMessage ?? '';
+      if (bad?.validity.patternMismatch) {
+        why = bad.name === 'nif' ? 'o NIF deve ter 9 dígitos, sem espaços.'
+          : bad.name === 'cp' ? 'use o formato 0000-000.' : 'formato inválido.';
+      } else if (bad?.validity.valueMissing) {
+        why = 'campo obrigatório.';
+      }
+      errorEl.textContent = `Verifique "${name || 'campo'}": ${why}`;
+      errorEl.hidden = false;
+      bad?.focus();
+      bad?.reportValidity();
+      return;
+    }
+    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const name = await buildPdf();
+      const subject = encodeURIComponent(`Ficha de inscrição de sócio — ${val('nome')}`);
+      const body = encodeURIComponent(`Olá,\n\nSegue em anexo a minha ficha de inscrição de sócio (${name}), devidamente assinada.\n\nCumprimentos,\n${val('nome')}`);
+      (document.getElementById('mailto') as HTMLAnchorElement).href = `mailto:${CLUB_EMAIL}?subject=${subject}&body=${body}`;
+      form.hidden = true;
+      done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      console.error(err);
+      errorEl.textContent = (err as Error).message === 'overflow'
+        ? 'Há demasiado texto para caber numa página. Encurte a morada ou os nomes e tente novamente.'
+        : 'Não foi possível gerar o PDF. Tente novamente.';
+      errorEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Dev-only helper (the button is not rendered in production builds).
+  document.getElementById('dev-fill')?.addEventListener('click', () => {
+    const set = (n: string, v: string) => (field(n).value = v);
+    set('nome', 'Maria João Silva');
+    if (!val('nascimento')) set('nascimento', '1990-04-12');
+    set('nif', '123456789');
+    set('cc', '12345678');
+    set('cc_validade', '2032-05-10');
+    set('morada', 'Rua das Flores 1');
+    set('cp', '7050-636');
+    set('localidade', 'Cortiçadas de Lavre');
+    set('telefone', '912345678');
+    set('email', 'maria@example.com');
+    field('rgpd').checked = true;
+    field('estatutos').checked = true;
+    syncGuardian();
+    if (isMinor()) {
+      guardianList.querySelectorAll<HTMLElement>('.guardian-item').forEach((el, i) => {
+        const set2 = (k: string, v: string) => (el.querySelector<HTMLInputElement>(`[data-f="${k}"]`)!.value = v);
+        set2('nome', `Encarregado de Educação ${i + 1}`);
+        set2('parentesco', 'Mãe');
+        set2('email', `ee${i + 1}@example.com`);
+        set2('telefone', '933333333');
+      });
+    }
+  });
+
+  document.getElementById('redo')!.addEventListener('click', () => {
+    done.hidden = true;
+    form.hidden = false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 2rem;
+    align-items: start;
+    margin-top: 1.5rem;
+  }
+  .layout .form { margin-top: 0; }
+  .fees {
+    position: sticky;
+    top: 6rem; /* stay visible under the sticky header while the form scrolls */
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+    font-size: 0.9rem;
+  }
+  .fees h2 { margin: 0 0 0.75rem; font-size: 1.1rem; color: var(--color-primary); }
+  .fees h3 { margin: 1.1rem 0 0.4rem; font-size: 0.95rem; }
+  .fees h3 small { font-weight: 400; color: var(--color-ink-soft); }
+  .fees ul { list-style: none; margin: 0; padding: 0; }
+  .fees li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .fees li strong { white-space: nowrap; }
+  .fees p { margin: 0.5rem 0 0; }
+  .fees .warn { font-weight: 600; color: #c0392b; }
+  .fees .foot { font-size: 0.8rem; color: var(--color-ink-soft); }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .fees { position: static; max-height: none; }
+  }
+  .container > p, .steps { max-width: 720px; }
+  h1 { margin-bottom: 0.5rem; }
+
+  .steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+  .steps li { display: flex; align-items: center; gap: 0.45rem; }
+  .steps span {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: #fff;
+    font-size: 0.78rem;
+  }
+
+  .form {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  fieldset[hidden] { display: none; }
+  legend {
+    padding: 0 0 0.5rem;
+    margin-bottom: 0.25rem;
+    width: 100%;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-accent);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  label.check {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-weight: 400;
+  }
+  label[hidden] { display: none; }
+  label.check input { margin-top: 0.2rem; flex: none; }
+  .options { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  input:not([type='checkbox']):not([type='radio']), textarea, select {
+    font: inherit;
+    font-weight: 400;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+  input:user-invalid { border-color: #c0392b; }
+  .guardian-list { display: flex; flex-direction: column; gap: 1rem; }
+  .guardian-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg-alt);
+  }
+  .guardian-head { display: flex; justify-content: space-between; align-items: center; }
+  .remove-guardian {
+    font: inherit;
+    font-size: 0.85rem;
+    background: none;
+    border: 0;
+    color: #c0392b;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .notice {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-bg-alt);
+  }
+  .notice[hidden] { display: none; }
+  .consent h3 { font-size: 0.95rem; margin: 0 0 0.5rem; }
+  .hint {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-ink-soft);
+  }
+  .error { margin: 0; color: #c0392b; font-weight: 600; }
+  button { align-self: flex-start; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .done { margin-top: 1.5rem; }
+  .done h2 { margin-top: 0; }
+  .done p:last-child { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+</style>
