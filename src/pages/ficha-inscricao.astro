@@ -185,24 +185,9 @@ const clubEmail = 'corticadasccalentejo@gmail.com';
       <aside class="fees card" aria-labelledby="fees-title">
         <h2 id="fees-title">Informação de valores</h2>
         <ul>
-          <li><span>Taxa de Seguro</span><strong>13,00€*</strong></li>
-          <li><span>Taxa de Inscrição</span><strong>15,00€*</strong></li>
           <li><span>Quota de Sócio</span><strong>15,00€/ano*</strong></li>
         </ul>
-        <h3>Taxa de Filiação <small>(atletas filiados na FPA)</small></h3>
-        <ul>
-          <li><span>Nascidos em 2008 e posteriores</span><strong>6,50€*</strong></li>
-          <li><span>Nascidos em 2007 e anteriores</span><strong>12,00€*</strong></li>
-        </ul>
-        <h3>Mensalidades</h3>
-        <ul>
-          <li><span>1 filho praticante</span><strong>6,50€/mês*</strong></li>
-          <li><span>2 ou mais praticantes</span><strong>6,00€/mês**</strong></li>
-        </ul>
-        <h3>Exame médico desportivo</h3>
-        <p>Comparticipação de 4€ pelo Clube, sendo o restante a cargo dos atletas.</p>
-        <p class="warn">Não é permitida a presença em treinos e competições sem exame médico válido.</p>
-        <p class="foot">* Paga no ato da inscrição<br />** Paga até ao último dia de cada mês</p>
+        <p class="foot">* Paga no ato da inscrição</p>
       </aside>
       </div>
     </div>
@@ -461,31 +446,9 @@ const clubEmail = 'corticadasccalentejo@gmail.com';
       });
       return cy;
     };
-    const left = col(M, [
-      { h: 'Taxas e quota' },
-      { l: 'Taxa de Seguro', r: '13,00€*' },
-      { l: 'Taxa de Inscrição', r: '15,00€*' },
-      { l: 'Quota de Sócio', r: '15,00€/ano*' },
-      { h: 'Mensalidades' },
-      { l: '1 filho praticante', r: '6,50€/mês*' },
-      { l: '2 ou mais praticantes', r: '6,00€/mês**' },
-    ]);
-    col(M + CW / 2 + 4, [
-      { h: 'Taxa de Filiação (atletas filiados na FPA)' },
-      { l: 'Nascidos em 2008 e posteriores', r: '6,50€*' },
-      { l: 'Nascidos em 2007 e anteriores', r: '12,00€*' },
-    ]);
-    y = left + sp(0.5);
-    const nf = fs(8, 6.5);
-    doc.setFont('helvetica', 'normal').setFontSize(nf).setTextColor(40);
-    const note = doc.splitTextToSize('Exame médico desportivo – comparticipação de 4€ pelo Clube, sendo o restante a cargo dos atletas.', CW);
-    doc.text(note, M, y);
-    y += note.length * nf * MM * 1.25;
-    doc.setFont('helvetica', 'bold').setTextColor(160, 40, 30);
-    doc.text('Não é permitida a presença em treinos e competições sem exame médico válido.', M, y);
-    y += nf * MM * 1.25;
+    y = col(M, [{ l: 'Quota de Sócio', r: '15,00€/ano*' }]) + sp(0.5);
     doc.setFont('helvetica', 'normal').setTextColor(110).setFontSize(fs(7, 6));
-    doc.text('* Paga no ato da inscrição      ** Paga até ao último dia de cada mês', M, y);
+    doc.text('* Paga no ato da inscrição', M, y);
     y += sp(2);
 
     // Signatures: date line, then the member, the guardian (minors only) and a club official.

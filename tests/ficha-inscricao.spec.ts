@@ -146,8 +146,9 @@ test('adult PDF is exactly one page and includes the fees', async ({ page }) => 
   const buf = await readFile(await download.path());
   expect(pageCount(buf)).toBe(1);
   const text = buf.toString('latin1');
-  expect(text).toContain('Taxa de Seguro');
-  expect(text).toContain('13,00');
+  expect(text).toContain('Quota de S');
+  expect(text).toContain('15,00');
+  expect(text).not.toContain('Taxa de Seguro');
   expect(text).toContain('Quota de S');
 });
 
@@ -163,5 +164,5 @@ test('minor with three guardians and long text is still one page', async ({ page
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('button[type=submit]')]);
   const buf = await readFile(await download.path());
   expect(pageCount(buf)).toBe(1);
-  expect(buf.toString('latin1')).toContain('Taxa de Seguro');
+  expect(buf.toString('latin1')).toContain('Quota de S');
 });
